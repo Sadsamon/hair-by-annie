@@ -1,0 +1,32 @@
+@import "tailwindcss";
+@import "@fontsource-variable/playfair-display";
+@import "@fontsource-variable/dm-sans";
+
+@theme {
+  --color-espresso: #241a17;
+  --color-chocolate: #493326;
+  --color-mocha: #795a45;
+  --color-champagne: #c6a77d;
+  --color-sand: #e8dfd2;
+  --color-ivory: #faf8f4;
+  --color-charcoal: #1d1b19;
+  --font-serif: "Playfair Display Variable", Georgia, "Times New Roman", serif;
+  --font-sans: "DM Sans Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--color-ivory);
+  color: var(--color-charcoal);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
