@@ -1,0 +1,24 @@
+name: Unpack delivery
+on:
+  push:
+    paths:
+      - 'incoming/*.zip'
+permissions:
+  contents: write
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Unzip and commit
+        run: |
+          shopt -s nullglob
+          for f in incoming/*.zip; do
+            unzip -o -q "$f" -d .
+            rm "$f"
+          done
+          git config user.name "delivery-bot"
+          git config user.email "delivery-bot@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet || git commit -m "Unpack delivery"
+          git push
