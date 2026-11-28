@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import "../globals.css";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
+import AnnouncementBar from "@/components/AnnouncementBar";
 import { getDictionary } from "@/lib/i18n";
 import { isLocale, locales } from "@/lib/locales";
 import { allowIndexing, siteUrl } from "@/lib/site";
@@ -61,6 +62,7 @@ export default async function LangLayout({
         >
           {dict.a11y.skip}
         </a>
+        <AnnouncementBar text={dict.home.announce} />
         <SiteHeader lang={lang} dict={dict} />
         <main id="main">{children}</main>
         <SiteFooter lang={lang} dict={dict} />
