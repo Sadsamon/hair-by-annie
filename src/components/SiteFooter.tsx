@@ -11,6 +11,7 @@ const footerLinks = [
   { key: "shop", path: "/shop" },
   { key: "about", path: "/about" },
   { key: "contact", path: "/contact" },
+  { key: "bookingStatus", path: "/booking-status" },
 ] as const;
 
 export default function SiteFooter({ lang, dict }: Props) {
