@@ -4,8 +4,8 @@ export const business = {
   name: "Hair by Annie",
   tagline: "Where Beauty Meets Talent.",
   contact: {
-    phone: null as string | null,
-    email: null as string | null,
+    phone: "+235 61 47 64 07" as string | null,
+    email: "annienodjitoloum4@gmail.com" as string | null,
     address: null as string | null,
     hours: null as string | null,
     whatsappUrl: null as string | null,
@@ -19,7 +19,9 @@ export const business = {
       handle: "@im.annie99",
       url: "https://www.tiktok.com/@im.annie99",
     } as { handle: string; url: string } | null,
-    // Add the Facebook page address once it is confirmed from the QR code.
-    facebook: null as { handle: string; url: string } | null,
+    facebook: {
+      handle: "Hair by Annie",
+      url: "https://www.facebook.com/share/1ghQSHjFPh/",
+    } as { handle: string; url: string } | null,
   },
 };

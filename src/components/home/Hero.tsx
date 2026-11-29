@@ -1,7 +1,8 @@
-import Image from "next/image";
 import Link from "next/link";
 import Arcs from "./Arcs";
 import Polaroid from "./Polaroid";
+import HeroSlides from "./HeroSlides";
+import { heroSlides } from "@/content/hero";
 import { gallery } from "@/content/gallery";
 import type { Dictionary } from "@/content/dictionaries/fr";
 import type { Locale } from "@/lib/locales";
@@ -19,7 +20,7 @@ export default function Hero({ lang, dict }: Props) {
   const accentWords = dict.hero.titleAccent.split(" ");
   const accentEnd = accentWords.pop() ?? "";
   const accentStart = accentWords.join(" ");
-  const p1 = pick("braids-curly-ends");
+  const p1 = pick("french-curls-cornrows");
   const p2 = pick("twists-updo");
   const p3 = pick("updo-bun-curls");
 
@@ -31,23 +32,8 @@ export default function Hero({ lang, dict }: Props) {
         {/* Photograph side */}
         <div className="relative lg:col-span-7">
           <div className="relative h-[66svh] min-h-[420px] w-full overflow-hidden lg:h-[calc(100svh-7rem)] lg:min-h-[640px]">
-            <Image
-              src="/photos/hero-annie-1.webp"
-              alt={dict.hero.portraitAlt}
-              fill
-              priority
-              sizes="(min-width: 1024px) 58vw, 100vw"
-              className="object-cover object-[50%_6%]"
-            />
-            <Image
-              src="/photos/hero-annie-2.webp"
-              alt=""
-              aria-hidden="true"
-              fill
-              sizes="(min-width: 1024px) 58vw, 100vw"
-              className="hero-alt object-cover object-[50%_10%]"
-            />
-            <div className="absolute inset-0 z-[2] bg-gradient-to-t from-espresso via-espresso/10 to-transparent lg:bg-gradient-to-r lg:from-transparent lg:via-transparent lg:to-espresso" />
+            <HeroSlides slides={heroSlides} alt={dict.hero.portraitAlt} />
+            <div className="absolute inset-0 z-[2] bg-gradient-to-t from-espresso via-espresso/10 to-transparent lg:bg-gradient-to-r lg:from-transparent lg:via-transparent lg:via-70% lg:to-espresso" />
           </div>
 
           {/* Polaroids: a row on phones, a scattered stack on large screens */}
@@ -55,9 +41,9 @@ export default function Hero({ lang, dict }: Props) {
             <Polaroid
               src={p1.src}
               alt={p1.alt[lang]}
-              caption={dict.categories.braids.short}
+              caption={dict.categories.cornrows.short}
               tilt={-6}
-              position="40% 35%"
+              position="50% 22%"
               className="w-[30%] max-w-[150px] lg:pointer-events-auto lg:absolute lg:right-[-3.5rem] lg:top-[7%] lg:w-44 lg:max-w-none"
             />
             <Polaroid

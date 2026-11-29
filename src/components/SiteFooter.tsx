@@ -56,11 +56,27 @@ export default function SiteFooter({ lang, dict }: Props) {
           <dl className="mt-4 space-y-2 text-sm text-ivory/85">
             <div>
               <dt className="inline text-ivory/60">{dict.footer.phone}: </dt>
-              <dd className="inline">{contact.phone ?? placeholder}</dd>
+              <dd className="inline">
+                {contact.phone ? (
+                  <a href={`tel:${contact.phone.replace(/\s/g, "")}`} className="hover:text-champagne">
+                    {contact.phone}
+                  </a>
+                ) : (
+                  placeholder
+                )}
+              </dd>
             </div>
             <div>
               <dt className="inline text-ivory/60">{dict.footer.email}: </dt>
-              <dd className="inline">{contact.email ?? placeholder}</dd>
+              <dd className="inline">
+                {contact.email ? (
+                  <a href={`mailto:${contact.email}`} className="break-all hover:text-champagne">
+                    {contact.email}
+                  </a>
+                ) : (
+                  placeholder
+                )}
+              </dd>
             </div>
             <div>
               <dt className="inline text-ivory/60">{dict.footer.address}: </dt>

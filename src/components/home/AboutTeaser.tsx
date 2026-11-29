@@ -14,10 +14,10 @@ export default function AboutTeaser({ lang, dict }: Props) {
         <div className="reveal relative mx-auto w-full max-w-md">
           <div aria-hidden="true" className="absolute -bottom-4 -right-4 inset-0 border border-champagne/60" />
           <Image
-            src="/photos/hero-annie-2.webp"
+            src="/photos/about-annie.webp"
             alt={dict.hero.portraitAlt}
-            width={800}
-            height={1000}
+            width={1280}
+            height={1600}
             sizes="(min-width: 1024px) 28rem, 90vw"
             className="relative h-auto w-full"
           />

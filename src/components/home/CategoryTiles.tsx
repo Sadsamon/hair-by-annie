@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { categoryOrder, categoryTiles } from "@/content/gallery";
+import { tileCategories, categoryTiles } from "@/content/gallery";
 import type { Dictionary } from "@/content/dictionaries/fr";
 import type { Locale } from "@/lib/locales";
 
@@ -18,11 +18,11 @@ export default function CategoryTiles({ lang, dict }: Props) {
         </h2>
         <p className="mx-auto mt-4 max-w-xl text-mocha">{dict.home.categories.text}</p>
 
-        <ul className="mt-14 grid grid-cols-2 gap-x-4 gap-y-12 sm:grid-cols-3 lg:grid-cols-5">
-          {categoryOrder.map((key) => {
+        <ul className="mt-14 grid grid-cols-2 gap-x-4 gap-y-12 sm:grid-cols-3 lg:grid-cols-6">
+          {tileCategories.map((key) => {
             const label = dict.categories[key];
             return (
-              <li key={key} className="last:col-span-2 sm:last:col-span-1">
+              <li key={key}>
                 <Link href={`/${lang}/gallery?category=${key}`} className="group flex flex-col items-center">
                   <span className="relative block h-36 w-36 overflow-hidden rounded-full ring-1 ring-champagne ring-offset-[6px] ring-offset-ivory transition duration-500 group-hover:scale-105 group-hover:ring-2 sm:h-44 sm:w-44">
                     <Image
