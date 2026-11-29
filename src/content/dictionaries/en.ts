@@ -56,6 +56,67 @@ export const en: Dictionary = {
     empty: "No photos in this category yet.",
     photos: "photos",
   },
+  services: {
+    eyebrow: "Our services",
+    title: "Hairstyles for every style",
+    text: "Five families of hairstyles, made the way you want them. Annie reviews every request before replying.",
+    quote: "Price on quotation",
+    quoteNote: "The price depends on the style you choose: Annie sends it after reviewing your request.",
+    examples: "Style examples",
+    request: "Request an appointment",
+    bottomTitle: "Your style is not on the list?",
+    bottomText: "Describe it in your request, with a reference photo if you have one.",
+    items: {
+      braids: {
+        name: "Braids",
+        desc: "Classic or creative braids, from understated finishes to intricate designs, in the length and thickness you choose.",
+      },
+      knotless: {
+        name: "Knotless braids",
+        desc: "Braids with a natural finish and neat partings, in a range of lengths and sizes.",
+      },
+      cornrows: {
+        name: "Cornrows",
+        desc: "Clean, sculpted cornrows, from simple lines to graphic patterns, for adults and children alike.",
+      },
+      twists: {
+        name: "Twists",
+        desc: "Twists of every kind: Senegalese, passion twists, sculpted updos. A textured, expressive style.",
+      },
+      natural: {
+        name: "Natural hair",
+        desc: "Styling for natural hair: afro puffs, locs and looks that respect your texture.",
+      },
+    },
+  },
+  about: {
+    eyebrow: "About",
+    title: "The story of Hair by Annie",
+    intro:
+      "Hair by Annie is an African hair salon in N'Djamena. Here, braids, cornrows, twists and natural hair are treated as a way of expressing who you are.",
+    valuesTitle: "Our spirit",
+    values: [
+      { title: "Welcome", text: "A warm atmosphere, for women, men and children." },
+      { title: "Creativity", text: "Fresh ideas and crafted patterns, built from what you want." },
+      { title: "Precision", text: "Clean lines and a polished finish." },
+      { title: "Culture", text: "Craft rooted in African beauty and culture." },
+    ],
+    annieTitle: "Meet Annie",
+    annieText: "Annie's introduction and journey will be told here, in her own words.",
+    annieNote: "Text to be completed with Annie.",
+  },
+  contact: {
+    eyebrow: "Contact",
+    title: "Let's talk about your next look",
+    text: "For an appointment, the form is the simplest way. For a question, write to us or call.",
+    details: "Our details",
+    social: "Social media",
+    call: "Call",
+    write: "Write",
+    mapTitle: "Finding us",
+    mapPlaceholder: "A map will be added once the exact address is confirmed.",
+    book: "Make an appointment request",
+  },
   home: {
     announce: "Appointment requests are confirmed once Annie has approved them.",
     categories: {

@@ -80,7 +80,7 @@ export default function SiteFooter({ lang, dict }: Props) {
             </div>
             <div>
               <dt className="inline text-ivory/60">{dict.footer.address}: </dt>
-              <dd className="inline">{contact.address ?? placeholder}</dd>
+              <dd className="inline">{contact.address ? contact.address[lang] : placeholder}</dd>
             </div>
             <div>
               <dt className="inline text-ivory/60">{dict.footer.hours}: </dt>

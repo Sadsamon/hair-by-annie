@@ -54,6 +54,67 @@ export const fr = {
     empty: "Aucune photo dans cette catégorie pour le moment.",
     photos: "photos",
   },
+  services: {
+    eyebrow: "Nos services",
+    title: "Des coiffures pour chaque style",
+    text: "Cinq familles de coiffures, réalisées selon vos envies. Chaque demande est étudiée par Annie avant de vous répondre.",
+    quote: "Prix sur devis",
+    quoteNote: "Le tarif dépend du style choisi : Annie vous le communique après avoir étudié votre demande.",
+    examples: "Exemples de styles",
+    request: "Demander un rendez-vous",
+    bottomTitle: "Votre style n'est pas dans la liste ?",
+    bottomText: "Décrivez-le dans votre demande, avec une photo de référence si vous en avez une.",
+    items: {
+      braids: {
+        name: "Braids",
+        desc: "Tresses classiques ou créatives, de la finition sobre aux modèles très travaillés, dans la longueur et l'épaisseur de votre choix.",
+      },
+      knotless: {
+        name: "Knotless braids",
+        desc: "Des braids à la finition naturelle, posées avec des raies nettes, dans des longueurs et des tailles variées.",
+      },
+      cornrows: {
+        name: "Cornrows",
+        desc: "Cornrows nets et dessinés, des lignes simples aux motifs graphiques, pour adultes comme pour enfants.",
+      },
+      twists: {
+        name: "Twists",
+        desc: "Twists en tous genres : Senegalese, passion twists, chignons sculptés. Un style texturé et expressif.",
+      },
+      natural: {
+        name: "Cheveux naturels",
+        desc: "Mise en forme des cheveux naturels : afro puffs, locs et coiffures qui respectent votre texture.",
+      },
+    },
+  },
+  about: {
+    eyebrow: "À propos",
+    title: "L'histoire de Hair by Annie",
+    intro:
+      "Hair by Annie est un salon de coiffure africaine à N'Djamena. Ici, les tresses, les cornrows, les twists et les cheveux naturels sont pensés comme une façon d'exprimer qui vous êtes.",
+    valuesTitle: "Notre état d'esprit",
+    values: [
+      { title: "Accueil", text: "Une ambiance chaleureuse, pour les femmes, les hommes et les enfants." },
+      { title: "Créativité", text: "Des idées nouvelles et des motifs travaillés, à partir de vos envies." },
+      { title: "Précision", text: "Des lignes nettes et une finition soignée." },
+      { title: "Culture", text: "Un savoir-faire tourné vers la beauté et la culture africaines." },
+    ],
+    annieTitle: "Rencontrez Annie",
+    annieText: "La présentation d'Annie et son parcours seront racontés ici, avec ses propres mots.",
+    annieNote: "Texte à compléter avec Annie.",
+  },
+  contact: {
+    eyebrow: "Contact",
+    title: "Parlons de votre prochain style",
+    text: "Pour un rendez-vous, le formulaire est le plus simple. Pour une question, écrivez-nous ou appelez.",
+    details: "Nos coordonnées",
+    social: "Réseaux sociaux",
+    call: "Appeler",
+    write: "Écrire",
+    mapTitle: "Plan d'accès",
+    mapPlaceholder: "Le plan sera ajouté dès que l'adresse exacte sera confirmée.",
+    book: "Faire une demande de rendez-vous",
+  },
   home: {
     announce: "Les demandes de rendez-vous sont confirmées après validation par Annie.",
     categories: {
