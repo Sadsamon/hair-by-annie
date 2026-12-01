@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { randomUUID } from "node:crypto";
-import { bookingSchema, collectErrors, photoMaxBytes } from "@/lib/booking/schema";
+import { bookingSchema, collectErrors, hasReference, photoMaxBytes } from "@/lib/booking/schema";
 import { generateReference, notifyAnnie, sniffImage } from "@/lib/booking/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -56,6 +56,8 @@ export async function POST(request: Request) {
       else errors.photo = "photo_type";
     }
   }
+
+  if (parsed.success && !errors.photo && !hasReference(parsed.data, photo !== null)) errors.notes = "need_reference";
 
   if (!parsed.success || Object.keys(errors).length > 0) {
     return fail(422, { errors });

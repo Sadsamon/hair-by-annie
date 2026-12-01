@@ -57,11 +57,11 @@ export async function notifyAnnie(reference: string, data: BookingInput, hasPhot
     ["E-mail", data.email || "—"],
     ["Langue", data.language === "fr" ? "Français" : "English"],
     ["Service", serviceLabels[data.service] ?? data.service],
-    ["Coiffure souhaitée", data.hairstyle || "—"],
+    ["Style choisi dans la galerie", data.hairstyle || "—"],
     ["Préférences", data.preferences || "—"],
     ["Date souhaitée", data.preferredDate],
     ["Moment", timeLabels[data.preferredTime] ?? data.preferredTime],
-    ["Remarques", data.notes || "—"],
+    ["Description de la coiffure", data.notes || "—"],
     ["Photo de référence", hasPhoto ? "Oui (visible dans le tableau de bord)" : "Non"],
   ];
   const text = ["Nouvelle demande de rendez-vous (en attente d'approbation)", "", ...lines.map(([k, v]) => `${k} : ${v}`)].join("\n");

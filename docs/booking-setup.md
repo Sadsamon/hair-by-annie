@@ -6,6 +6,7 @@
 | --- | --- | --- |
 | SUPABASE_URL | The project address from Supabase (starts with https:// and ends with .supabase.co) | No |
 | SUPABASE_SECRET_KEY | The Supabase secret key (starts with sb_secret_), from Settings > API Keys. Full access: never put it in code or share it | YES |
+| SUPABASE_PUBLISHABLE_KEY | The Supabase publishable key (starts with sb_publishable_), used for Annie's admin login | No |
 | RESEND_API_KEY | API key created in Resend (starts with re_) | YES |
 | NOTIFY_EMAIL | Where new-request alerts go. Must be the email the Resend account was created with | No |
 | NEXT_PUBLIC_SITE_URL | The public address of the site (used in alert emails and page metadata) | No |
@@ -20,3 +21,11 @@ Run the files in supabase/migrations in order (0001, then 0002) in the Supabase 
    as "pending", stores the optional photo privately, and emails Annie.
 2. The customer tracks it at /booking-status with the reference code and phone number.
 3. A request is not confirmed until Annie approves it (admin dashboard: next phase).
+
+## Admin area (/admin)
+1. Run supabase/migrations/0003_admins.sql in the Supabase SQL Editor.
+2. Supabase, Authentication, Users, Add user: create Annie's login (tick "Auto Confirm User").
+3. SQL Editor: insert her into the admins table:
+   insert into public.admins (user_id) select id from auth.users where email = 'annienodjitoloum4@gmail.com';
+4. Add SUPABASE_PUBLISHABLE_KEY in Vercel and redeploy.
+Only people listed in the admins table can enter, even if they have a valid account.

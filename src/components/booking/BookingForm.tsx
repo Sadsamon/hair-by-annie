@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import {
   bookingSchema,
   collectErrors,
+  hasReference,
   photoMaxBytes,
   serviceValues,
   timeValues,
@@ -31,8 +32,9 @@ type Values = {
 type Errors = Partial<Record<keyof Values | "photo", string>>;
 
 const fieldOrder: (keyof Values | "photo")[] = [
-  "fullName", "phone", "email", "language", "service", "hairstyle", "preferences", "photo", "preferredDate", "preferredTime", "notes",
+  "fullName", "phone", "preferredDate", "photo", "notes", "email", "language", "service", "preferences", "preferredTime", "hairstyle",
 ];
+const extraFields = ["email", "language", "service", "preferences", "preferredTime"];
 
 const inputClass =
   "h-12 w-full rounded-sm border bg-white px-4 text-base text-espresso placeholder:text-mocha/60 focus:outline-none focus:ring-2 focus:ring-champagne";
@@ -63,10 +65,10 @@ async function shrinkImage(file: File): Promise<File> {
   }
 }
 
-function Field({ id, label, hint, error, children }: { id: string; label: string; hint?: string; error?: string; children: React.ReactNode }) {
+function Field({ id, label, hint, error, star, children }: { id: string; label: string; hint?: string; error?: string; star?: React.ReactNode; children: React.ReactNode }) {
   return (
     <div>
-      <label htmlFor={`f-${id}`} className="block text-sm font-semibold text-espresso">{label}</label>
+      <label htmlFor={`f-${id}`} className="block text-sm font-semibold text-espresso">{label}{star}</label>
       {hint && <p id={`h-${id}`} className="mt-1 text-sm text-mocha">{hint}</p>}
       <div className="mt-2">{children}</div>
       {error && <p id={`e-${id}`} className="mt-2 text-sm font-medium text-red-800">{error}</p>}
@@ -88,6 +90,7 @@ export default function BookingForm({ lang, dict, styles }: Props) {
   const [done, setDone] = useState<{ reference: string; photoFailed: boolean } | null>(null);
   const [copied, setCopied] = useState(false);
   const successRef = useRef<HTMLDivElement>(null);
+  const [extraOpen, setExtraOpen] = useState(false);
 
   // Arriving from "I want this style" or a service page pre-fills the form.
   useEffect(() => {
@@ -123,7 +126,10 @@ export default function BookingForm({ lang, dict, styles }: Props) {
 
   const focusFirst = (errs: Errors) => {
     const first = fieldOrder.find((k) => errs[k]);
-    if (first) document.getElementById(`f-${first}`)?.focus();
+    if (!first) return;
+    if (extraFields.includes(first)) setExtraOpen(true);
+    // wait one frame so a folded section can open before the field is focused
+    requestAnimationFrame(() => document.getElementById(`f-${first}`)?.focus());
   };
 
   async function onPhoto(e: React.ChangeEvent<HTMLInputElement>) {
@@ -149,6 +155,12 @@ export default function BookingForm({ lang, dict, styles }: Props) {
     const parsed = bookingSchema.safeParse(values);
     if (!parsed.success) {
       const errs = collectErrors(parsed.error) as Errors;
+      setErrors(errs);
+      focusFirst(errs);
+      return;
+    }
+    if (!hasReference(parsed.data, photo !== null)) {
+      const errs: Errors = { notes: "need_reference" };
       setErrors(errs);
       focusFirst(errs);
       return;
@@ -224,15 +236,14 @@ export default function BookingForm({ lang, dict, styles }: Props) {
 
   const border = (k: keyof Errors) => (errors[k] ? "border-red-700" : "border-espresso/30 focus:border-espresso");
   const hasErrors = Object.values(errors).some(Boolean);
-
   const aria = (k: keyof Errors, hint?: boolean) => ({
     "aria-invalid": errors[k] ? true : undefined,
     "aria-describedby": [hint ? `h-${k}` : "", errors[k] ? `e-${k}` : ""].filter(Boolean).join(" ") || undefined,
   });
-  const heading = "font-serif text-2xl text-espresso";
+  const star = <span aria-hidden="true" className="text-red-800"> *</span>;
 
   return (
-    <form onSubmit={onSubmit} noValidate className="space-y-12">
+    <form onSubmit={onSubmit} noValidate className="space-y-10">
       {hasErrors && (
         <p role="alert" className="rounded-sm border border-red-700 bg-red-50 px-4 py-3 text-sm font-medium text-red-900">
           {t.errorSummary}
@@ -247,73 +258,98 @@ export default function BookingForm({ lang, dict, styles }: Props) {
       </div>
 
       <fieldset className="space-y-6">
-        <legend className={heading}>{t.sections.you}</legend>
-        <Field id="fullName" label={t.fields.fullName} error={message(errors.fullName)}>
+        <legend className="font-serif text-2xl text-espresso">{t.sections.main}</legend>
+        <p className="text-sm text-mocha">{t.required}</p>
+
+        <Field id="fullName" label={t.fields.fullName} star={star} error={message(errors.fullName)}>
           <input id="f-fullName" value={values.fullName} onChange={set("fullName")} autoComplete="name" className={`${inputClass} ${border("fullName")}`} {...aria("fullName")} />
         </Field>
-        <Field id="phone" label={t.fields.phone} hint={t.fields.phoneHint} error={message(errors.phone)}>
+        <Field id="phone" label={t.fields.phone} star={star} hint={t.fields.phoneHint} error={message(errors.phone)}>
           <input id="f-phone" type="tel" inputMode="tel" value={values.phone} onChange={set("phone")} autoComplete="tel" placeholder="+235 …" className={`${inputClass} ${border("phone")}`} {...aria("phone", true)} />
         </Field>
-        <Field id="email" label={t.fields.email} error={message(errors.email)}>
-          <input id="f-email" type="email" inputMode="email" value={values.email} onChange={set("email")} autoComplete="email" className={`${inputClass} ${border("email")}`} {...aria("email")} />
-        </Field>
-        <Field id="language" label={t.fields.language} error={message(errors.language)}>
-          <select id="f-language" value={values.language} onChange={set("language")} className={`${inputClass} ${border("language")}`} {...aria("language")}>
-            <option value="fr">{t.languages.fr}</option>
-            <option value="en">{t.languages.en}</option>
-          </select>
-        </Field>
-      </fieldset>
-
-      <fieldset className="space-y-6">
-        <legend className={heading}>{t.sections.style}</legend>
-        <Field id="service" label={t.fields.service} error={message(errors.service)}>
-          <select id="f-service" value={values.service} onChange={set("service")} className={`${inputClass} ${border("service")}`} {...aria("service")}>
-            <option value="">{t.fields.servicePlaceholder}</option>
-            {serviceValues.filter((s) => s !== "other").map((s) => (
-              <option key={s} value={s}>{dict.services.items[s as Exclude<ServiceValue, "other">].name}</option>
-            ))}
-            <option value="other">{t.fields.serviceOther}</option>
-          </select>
-        </Field>
-        <Field id="hairstyle" label={t.fields.hairstyle} hint={t.fields.hairstyleHint} error={message(errors.hairstyle)}>
-          <input id="f-hairstyle" value={values.hairstyle} onChange={set("hairstyle")} className={`${inputClass} ${border("hairstyle")}`} {...aria("hairstyle", true)} />
-        </Field>
-        <Field id="preferences" label={t.fields.preferences} hint={t.fields.preferencesHint} error={message(errors.preferences)}>
-          <textarea id="f-preferences" rows={3} value={values.preferences} onChange={set("preferences")} className={`${areaClass} ${border("preferences")}`} {...aria("preferences", true)} />
-        </Field>
-        <Field id="photo" label={t.fields.photo} hint={t.fields.photoHint} error={message(errors.photo)}>
-          {preview ? (
-            <div className="flex items-center gap-4">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={preview} alt="" className="h-24 w-24 rounded-sm object-cover ring-1 ring-champagne" />
-              <button type="button" onClick={() => setPhoto(null)} className="h-11 rounded-full border border-espresso px-5 text-sm font-semibold text-espresso hover:bg-espresso hover:text-ivory">
-                {t.fields.photoRemove}
-              </button>
-            </div>
-          ) : (
-            <input id="f-photo" type="file" accept="image/jpeg,image/png,image/webp" onChange={onPhoto} className="block w-full text-sm text-mocha file:mr-4 file:h-11 file:rounded-full file:border-0 file:bg-sand file:px-5 file:font-semibold file:text-espresso" {...aria("photo", true)} />
-          )}
-        </Field>
-      </fieldset>
-
-      <fieldset className="space-y-6">
-        <legend className={heading}>{t.sections.when}</legend>
-        <Field id="preferredDate" label={t.fields.date} error={message(errors.preferredDate)}>
+        <Field id="preferredDate" label={t.fields.date} star={star} error={message(errors.preferredDate)}>
           <input id="f-preferredDate" type="date" min={todayInChad()} value={values.preferredDate} onChange={set("preferredDate")} className={`${inputClass} ${border("preferredDate")}`} {...aria("preferredDate")} />
         </Field>
-        <Field id="preferredTime" label={t.fields.time} error={message(errors.preferredTime)}>
-          <select id="f-preferredTime" value={values.preferredTime} onChange={set("preferredTime")} className={`${inputClass} ${border("preferredTime")}`} {...aria("preferredTime")}>
-            <option value="">{t.fields.timePlaceholder}</option>
-            {timeValues.map((v) => (
-              <option key={v} value={v}>{t.times[v]}</option>
-            ))}
-          </select>
-        </Field>
-        <Field id="notes" label={t.fields.notes} hint={t.fields.notesHint} error={message(errors.notes)}>
-          <textarea id="f-notes" rows={4} value={values.notes} onChange={set("notes")} className={`${areaClass} ${border("notes")}`} {...aria("notes", true)} />
-        </Field>
+
+        <div className="rounded-sm border border-champagne/70 bg-white/70 p-5">
+          <p className="text-sm font-semibold text-espresso">{t.styleRule}{star}</p>
+
+          {values.hairstyle && (
+            <div className="mt-4 flex items-center justify-between gap-3 rounded-sm bg-sand px-4 py-3">
+              <p className="text-sm text-espresso">
+                <span className="block text-xs uppercase tracking-[0.2em] text-mocha">{t.fields.chosenStyle}</span>
+                {values.hairstyle}
+              </p>
+              <button type="button" onClick={() => setValues((v) => ({ ...v, hairstyle: "" }))} className="shrink-0 text-sm font-semibold text-chocolate underline underline-offset-4">
+                {t.fields.chosenRemove}
+              </button>
+            </div>
+          )}
+
+          <div className="mt-5">
+            <Field id="photo" label={t.fields.photo} hint={t.fields.photoHint} error={message(errors.photo)}>
+              {preview ? (
+                <div className="flex items-center gap-4">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={preview} alt="" className="h-24 w-24 rounded-sm object-cover ring-1 ring-champagne" />
+                  <button type="button" onClick={() => setPhoto(null)} className="h-11 rounded-full border border-espresso px-5 text-sm font-semibold text-espresso hover:bg-espresso hover:text-ivory">
+                    {t.fields.photoRemove}
+                  </button>
+                </div>
+              ) : (
+                <input id="f-photo" type="file" accept="image/jpeg,image/png,image/webp" onChange={onPhoto} className="block w-full text-sm text-mocha file:mr-4 file:h-11 file:rounded-full file:border-0 file:bg-sand file:px-5 file:font-semibold file:text-espresso" {...aria("photo", true)} />
+              )}
+            </Field>
+          </div>
+
+          <div className="mt-5">
+            <Field id="notes" label={t.fields.details} hint={t.fields.detailsHint} error={message(errors.notes)}>
+              <textarea id="f-notes" rows={3} value={values.notes} onChange={set("notes")} className={`${areaClass} ${border("notes")}`} {...aria("notes", true)} />
+            </Field>
+          </div>
+        </div>
       </fieldset>
+
+      <details open={extraOpen} onToggle={(e) => setExtraOpen(e.currentTarget.open)} className="group rounded-sm border border-champagne/70 bg-white/70">
+        <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 px-5 py-3">
+          <span>
+            <span className="block font-serif text-xl text-espresso">{t.sections.extra}</span>
+            <span className="block text-sm text-mocha">{t.extraHint}</span>
+          </span>
+          <span aria-hidden="true" className="text-2xl text-champagne transition group-open:rotate-45">+</span>
+        </summary>
+        <div className="space-y-6 border-t border-champagne/40 px-5 py-6">
+          <Field id="service" label={t.fields.service} error={message(errors.service)}>
+            <select id="f-service" value={values.service} onChange={set("service")} className={`${inputClass} ${border("service")}`} {...aria("service")}>
+              <option value="">{t.fields.servicePlaceholder}</option>
+              {serviceValues.filter((s) => s !== "other").map((s) => (
+                <option key={s} value={s}>{dict.services.items[s as Exclude<ServiceValue, "other">].name}</option>
+              ))}
+              <option value="other">{t.fields.serviceOther}</option>
+            </select>
+          </Field>
+          <Field id="preferredTime" label={t.fields.time} error={message(errors.preferredTime)}>
+            <select id="f-preferredTime" value={values.preferredTime} onChange={set("preferredTime")} className={`${inputClass} ${border("preferredTime")}`} {...aria("preferredTime")}>
+              <option value="">{t.fields.timePlaceholder}</option>
+              {timeValues.map((v) => (
+                <option key={v} value={v}>{t.times[v]}</option>
+              ))}
+            </select>
+          </Field>
+          <Field id="preferences" label={t.fields.preferences} hint={t.fields.preferencesHint} error={message(errors.preferences)}>
+            <textarea id="f-preferences" rows={3} value={values.preferences} onChange={set("preferences")} className={`${areaClass} ${border("preferences")}`} {...aria("preferences", true)} />
+          </Field>
+          <Field id="email" label={t.fields.email} error={message(errors.email)}>
+            <input id="f-email" type="email" inputMode="email" value={values.email} onChange={set("email")} autoComplete="email" className={`${inputClass} ${border("email")}`} {...aria("email")} />
+          </Field>
+          <Field id="language" label={t.fields.language} error={message(errors.language)}>
+            <select id="f-language" value={values.language} onChange={set("language")} className={`${inputClass} ${border("language")}`} {...aria("language")}>
+              <option value="fr">{t.languages.fr}</option>
+              <option value="en">{t.languages.en}</option>
+            </select>
+          </Field>
+        </div>
+      </details>
 
       <div>
         <p className="text-sm text-mocha">{t.pricingNote}</p>

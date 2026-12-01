@@ -47,7 +47,9 @@ export const bookingSchema = z.object({
     .max(200, "email_invalid")
     .refine((v) => v === "" || emailPattern.test(v), "email_invalid"),
   language: z.enum(["fr", "en"], "language_invalid"),
-  service: z.enum(serviceValues, "service_required"),
+  service: z
+    .enum(["", ...serviceValues], "service_required")
+    .transform((v) => (v === "" ? ("other" as const) : v)),
   hairstyle: z.string().trim().max(200, "too_long"),
   preferences: z.string().trim().max(500, "too_long"),
   preferredDate: z
@@ -56,11 +58,19 @@ export const bookingSchema = z.object({
     .refine(isRealDate, "date_required")
     .refine((v) => v >= todayInChad(), "date_past")
     .refine((v) => v <= addDays(todayInChad(), 366), "date_far"),
-  preferredTime: z.enum(timeValues, "time_required"),
+  preferredTime: z
+    .enum(["", ...timeValues], "time_required")
+    .transform((v) => (v === "" ? ("flexible" as const) : v)),
   notes: z.string().trim().max(1000, "too_long"),
 });
 
 export type BookingInput = z.infer<typeof bookingSchema>;
+export type BookingFormValues = z.input<typeof bookingSchema>;
+
+/** A request needs a photo, a description or a style picked from the gallery. */
+export function hasReference(data: { notes: string; hairstyle: string }, hasPhoto: boolean): boolean {
+  return hasPhoto || data.notes.trim() !== "" || data.hairstyle.trim() !== "";
+}
 
 /** Turns a failed validation into { fieldName: errorCode } (first error per field). */
 export function collectErrors(error: z.ZodError): Record<string, string> {
