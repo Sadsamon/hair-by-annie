@@ -4,8 +4,8 @@ import type { BookingInput } from "./schema";
 
 const ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // no I, O, 0 or 1: easy to read aloud
 
-export function generateReference(): string {
-  let out = "HBA-";
+export function generateReference(prefix = "HBA"): string {
+  let out = `${prefix}-`;
   for (let i = 0; i < 6; i++) out += ALPHABET[randomInt(ALPHABET.length)];
   return out;
 }
@@ -89,4 +89,52 @@ export async function notifyAnnie(reference: string, data: BookingInput, hasPhot
   } catch {
     return "failed";
   }
+}
+
+
+/** Sends a plain alert email to Annie. Never throws. */
+async function sendAlert(subject: string, text: string, html: string): Promise<"sent" | "skipped" | "failed"> {
+  const apiKey = process.env.RESEND_API_KEY;
+  const to = process.env.NOTIFY_EMAIL;
+  if (!apiKey || !to) return "skipped";
+  try {
+    const res = await fetch(process.env.RESEND_API_URL ?? "https://api.resend.com/emails", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ from: process.env.RESEND_FROM ?? "Hair by Annie <onboarding@resend.dev>", to: [to], subject, text, html }),
+    });
+    return res.ok ? "sent" : "failed";
+  } catch {
+    return "failed";
+  }
+}
+
+export async function notifyAnnieOrder(
+  reference: string,
+  customer: { fullName: string; phone: string; email: string; note: string },
+  lines: { name: string; quantity: number; unitPrice: number | null }[],
+  total: number | null,
+) {
+  const money = (n: number) => `${new Intl.NumberFormat("fr-FR").format(n)} FCFA`;
+  const rows = lines.map((l) => `${l.quantity} x ${l.name} (${l.unitPrice === null ? "prix à confirmer" : money(l.unitPrice)})`);
+  const text = [
+    "Nouvelle demande de commande (retrait au salon)",
+    "",
+    `Référence : ${reference}`,
+    `Nom : ${customer.fullName}`,
+    `Téléphone : ${customer.phone}`,
+    `E-mail : ${customer.email || "—"}`,
+    `Précisions : ${customer.note || "—"}`,
+    "",
+    ...rows,
+    "",
+    `Total : ${total === null ? "à confirmer" : money(total)}`,
+  ].join("\n");
+  const html =
+    `<h2 style="font-family:Georgia,serif">Nouvelle demande de commande</h2><p>Retrait au salon, paiement avec Annie.</p>` +
+    `<p><strong>${escapeHtml(reference)}</strong><br>${escapeHtml(customer.fullName)}<br>${escapeHtml(customer.phone)}<br>${escapeHtml(customer.email || "—")}<br>${escapeHtml(customer.note || "")}</p>` +
+    `<ul>${rows.map((r) => `<li>${escapeHtml(r)}</li>`).join("")}</ul>` +
+    `<p>Total : <strong>${total === null ? "à confirmer" : escapeHtml(money(total))}</strong></p>` +
+    (process.env.NEXT_PUBLIC_SITE_URL ? `<p><a href="${escapeHtml(process.env.NEXT_PUBLIC_SITE_URL)}/admin/orders">Ouvrir les commandes</a></p>` : "");
+  return sendAlert(`Nouvelle commande ${reference} : ${customer.fullName}`, text, html);
 }

@@ -1,9 +1,21 @@
 import Link from "next/link";
 import { signOut } from "../actions";
 import { requireAdmin } from "@/lib/admin/auth";
+import { createAdminClient } from "@/lib/supabase/admin";
 
 export default async function PanelLayout({ children }: { children: React.ReactNode }) {
   const admin = await requireAdmin();
+  const db = createAdminClient();
+  const [bk, od] = await Promise.all([
+    db.from("bookings").select("id", { count: "exact", head: true }).eq("status", "pending"),
+    db.from("orders").select("id", { count: "exact", head: true }).eq("status", "pending"),
+  ]);
+  const link = (href: string, text: string, n: number | null) => (
+    <Link href={href} className="inline-flex h-11 items-center gap-2 whitespace-nowrap rounded-full px-4 text-sm font-medium text-ivory hover:bg-chocolate">
+      {text}
+      {n ? <span className="rounded-full bg-champagne px-2 text-xs font-bold text-espresso">{n}</span> : null}
+    </Link>
+  );
   return (
     <>
       <header className="bg-espresso text-ivory">
@@ -17,6 +29,13 @@ export default async function PanelLayout({ children }: { children: React.ReactN
           </form>
         </div>
       </header>
+      <nav aria-label="Administration" className="border-t border-champagne/20 bg-espresso/95 text-ivory">
+        <div className="mx-auto flex max-w-5xl gap-1 overflow-x-auto px-3 py-1">
+          {link("/admin", "Rendez-vous", bk.count)}
+          {link("/admin/orders", "Commandes", od.count)}
+          {link("/admin/products", "Produits", null)}
+        </div>
+      </nav>
       <main className="mx-auto max-w-5xl px-4 py-8">{children}</main>
     </>
   );

@@ -29,3 +29,9 @@ Run the files in supabase/migrations in order (0001, then 0002) in the Supabase 
    insert into public.admins (user_id) select id from auth.users where email = 'annienodjitoloum4@gmail.com';
 4. Add SUPABASE_PUBLISHABLE_KEY in Vercel and redeploy.
 Only people listed in the admins table can enter, even if they have a valid account.
+
+## Shop
+1. Run supabase/migrations/0004_shop.sql, then 0005_product_images_bucket.sql, in the Supabase SQL Editor.
+2. No new environment variables: the shop uses the same Supabase and Resend settings.
+3. Annie adds products in /admin (Produits). The shop page stays empty until a product is visible.
+4. Orders are requests for pickup at the salon. Annie sees them in /admin (Commandes) and gets an email.

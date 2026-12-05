@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import LanguageSwitch from "./LanguageSwitch";
+import CartLink from "./shop/CartLink";
 import type { Dictionary } from "@/content/dictionaries/fr";
 import type { Locale } from "@/lib/locales";
 
@@ -49,6 +50,7 @@ export default function SiteHeader({ lang, dict }: Props) {
         </nav>
 
         <LanguageSwitch lang={lang} label={dict.a11y.language} />
+        <CartLink lang={lang} label={dict.shop.cartLabel} />
 
         <Link
           href={bookHref}
